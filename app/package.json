@@ -1,0 +1,13 @@
+{
+  "name": "quick-eat-backend",
+  "version": "1.0.0",
+  "description": "Production-grade Quick-Eat food delivery API with observability & chaos switches",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "prom-client": "^15.1.3"
+  }
+}

@@ -1,0 +1,35 @@
+groups:
+  - name: quick-eat-alerts
+    rules:
+      # 1. पेमेंट गेटवे टाइमआउट (504 एरर)
+      - alert: PaymentGatewayTimeout
+        expr: increase(quickeat_http_requests_total{route="/api/orders", status="504"}[2m]) > 0
+        for: 30s
+        labels:
+          severity: critical
+          app: quick-eat-backend
+        annotations:
+          summary: "Payment Gateway 504 Timeout detected on Quick-Eat!"
+          description: "Orders API is returning 504 timeouts. Check payment gateway latency and logs."
+
+      # 2. पॉड क्रॅश लूप किंवा OOMKilled (वारंवार रिस्टार्ट)
+      - alert: HighPodRestarts
+        expr: increase(kube_pod_container_status_restarts_total{namespace="quick-eat"}[5m]) > 2
+        for: 1m
+        labels:
+          severity: critical
+          app: quick-eat-backend
+        annotations:
+          summary: "Quick-Eat Pod is restarting frequently!"
+          description: "Check 'kubectl describe pod' and 'kubectl logs --previous' for OOMKilled or CrashLoopBackOff."
+
+      # 3. मेमरी लीक अलर्ट (85% च्या वर मेमरी वापर)
+      - alert: HighMemoryUsage
+        expr: (container_memory_working_set_bytes{namespace="quick-eat"} / container_spec_memory_limit_bytes{namespace="quick-eat"}) > 0.85
+        for: 1m
+        labels:
+          severity: warning
+          app: quick-eat-backend
+        annotations:
+          summary: "Quick-Eat container memory usage is above 85%!"
+          description: "Possible memory leak detected. Monitor before pod hits OOMKilled."
